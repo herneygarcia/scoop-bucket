@@ -1,11 +1,11 @@
 {
-    "version": "0.1.0",
+    "version": "0.1.1",
     "description": "Merge and split PDF files on your own computer",
     "homepage": "https://github.com/herneygarcia/treat_pdf",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/herneygarcia/treat_pdf/releases/download/v0.1.0/treat_pdf-0.1.0-windows-x64.exe#/treat_pdf.exe",
-            "hash": "d2c2d8f8a7fee0343f108ed9b47fd9a171f2747a8896dab1d27a4402f95c1f93"
+            "url": "https://github.com/herneygarcia/treat_pdf/releases/download/v0.1.1/treat_pdf-0.1.1-windows-x64.exe#/treat_pdf.exe",
+            "hash": "70f6a833f952eb56df9183041d61a11852a2711694b57d8db3c49d845b69756d"
         }
     },
     "shortcuts": [
