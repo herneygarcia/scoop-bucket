@@ -1,0 +1,48 @@
+# Installs treat_pdf from this bucket on Windows, runs its smoke test, checks the
+# Start menu shortcut, and uninstalls it.
+name: Install test
+
+on:
+  push:
+    branches: [main]
+    paths: ["bucket/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Scoop
+        shell: pwsh
+        run: |
+          Invoke-RestMethod -Uri https://get.scoop.sh -OutFile install-scoop.ps1
+          .\install-scoop.ps1 -RunAsAdmin
+          "$env:USERPROFILE\scoop\shims" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+      - name: Install treat_pdf from this bucket
+        shell: pwsh
+        run: |
+          scoop bucket add herneygarcia "$env:GITHUB_WORKSPACE"
+          scoop install herneygarcia/treat-pdf
+      - name: Smoke test
+        shell: pwsh
+        run: |
+          $exe = Join-Path (scoop prefix treat-pdf) "treat_pdf.exe"
+          $p = Start-Process -FilePath $exe -ArgumentList '--smoke-test' -Wait -PassThru
+          if ($p.ExitCode -ne 0) {
+            Get-Content "$env:LOCALAPPDATA\treat_pdf\Logs\treat_pdf.log" -ErrorAction SilentlyContinue
+            exit 1
+          }
+      - name: Start menu shortcut
+        shell: pwsh
+        run: |
+          $lnk = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Scoop Apps\treat_pdf.lnk"
+          if (-not (Test-Path $lnk)) { Write-Error "Missing shortcut: $lnk"; exit 1 }
+      - name: Uninstall
+        shell: pwsh
+        run: |
+          scoop uninstall treat-pdf
+          if (Test-Path "$env:USERPROFILE\scoop\apps\treat-pdf") { Write-Error "Still installed"; exit 1 }
