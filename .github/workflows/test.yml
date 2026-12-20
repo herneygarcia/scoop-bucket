@@ -5,7 +5,7 @@ name: Install test
 on:
   push:
     branches: [main]
-    paths: ["bucket/**"]
+    paths: ["bucket/**", ".github/workflows/test.yml"]
   workflow_dispatch:
 
 permissions:
@@ -25,8 +25,11 @@ jobs:
       - name: Install treat_pdf from this bucket
         shell: pwsh
         run: |
-          scoop bucket add herneygarcia "$env:GITHUB_WORKSPACE"
+          # The address users type; on a push it is the commit being tested.
+          scoop bucket add herneygarcia https://github.com/herneygarcia/scoop-bucket
+          if (-not (scoop bucket list | Where-Object Name -eq 'herneygarcia')) { Write-Error "Bucket not added"; exit 1 }
           scoop install herneygarcia/treat-pdf
+          if (-not (Test-Path "$env:USERPROFILE\scoop\apps\treat-pdf\current\treat_pdf.exe")) { Write-Error "treat_pdf not installed"; exit 1 }
       - name: Smoke test
         shell: pwsh
         run: |
